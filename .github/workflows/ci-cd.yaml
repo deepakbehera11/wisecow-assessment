@@ -12,10 +12,12 @@ permissions:
 
 jobs:
 
-  
   build-and-push:
     name: Build and Push Image
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout source code
@@ -24,11 +26,12 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Login to Docker Hub
+      - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v6
@@ -37,8 +40,8 @@ jobs:
           file: ./Dockerfile
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/wisecow:latest
+            ghcr.io/${{ github.repository_owner }}/wisecow:${{ github.sha }}
 
 
   # Deploy to Minikube
@@ -49,7 +52,7 @@ jobs:
     needs: build-and-push
 
     env:
-      IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ github.sha }}
+      IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/wisecow:${{ github.sha }}
 
     steps:
       - name: Update Kubernetes Deployment
