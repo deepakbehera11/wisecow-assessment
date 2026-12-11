@@ -17,8 +17,8 @@ spec:
     spec:
       containers:
         - name: wisecow
-          image: wisecow:v1
-          imagePullPolicy: Never
+          image: deepak171/wisecow:v1
+          imagePullPolicy: IfNotPresent
 
           ports:
             - containerPort: 4499
