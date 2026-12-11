@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: wisecow-deployment
+
+spec:
+  replicas: 2
+  selector: 
+    matchLabels:
+      app: wisecow-app
+
+  template:
+    metadata:
+      labels:
+        app: wisecow-app
+
+    spec:
+      containers:
+        - name: wisecow
+          image: wisecow:v1
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 4499
+
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "128Mi"
+              cpu: "250m"  
